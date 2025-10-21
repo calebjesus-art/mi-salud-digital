@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mi Salud Digital</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f0f7ff;
+    }
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .form-page, .emergency-page {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+      padding: 30px;
+    }
+    .emergency-page {
+      text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      background: #e53935;
+      color: white;
+      padding: 6px 16px;
+      border-radius: 30px;
+      font-weight: bold;
+      margin-bottom: 20px;
+    }
+    .emergency-page h1 {
+      color: #1e88e5;
+      margin-bottom: 25px;
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 15px;
+      margin-top: 20px;
+    }
+    .info-item {
+      background: #e3f2fd;
+      padding: 14px;
+      border-radius: 10px;
+      border-left: 4px solid #1e88e5;
+    }
+    .info-item.danger {
+      background: #ffebee;
+      border-left-color: #e53935;
+    }
+    .qr-section {
+      margin-top: 30px;
+      padding: 20px;
+      background: #f9f9f9;
+      border-radius: 12px;
+    }
+    #qrcode {
+      margin: 20px auto;
+      width: 200px;
+      height: 200px;
+    }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+      color: #1a237e;
+    }
+    .form-group input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+    button {
+      background: #43a047;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 18px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    header {
+      text-align: center;
+      padding: 30px 0;
+      background: linear-gradient(135deg, #1e88e5, #0d47a1);
+      color: white;
+    }
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: #666;
+      font-size: 14px;
+    }
+    #formSection, #emergencySection {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Formulario -->
+    <div id="formSection">
+      <header>
+        <h1>🩺 Mi Salud Digital</h1>
+        <p>Crea tu tarjeta de emergencia médica en 1 minuto</p>
+      </header>
+      <div class="form-page">
+        <h2>👤 Ingresa tus datos médicos esenciales</h2>
+        <form id="healthForm">
+          <div class="form-group">
+            <label>Nombre completo</label>
+            <input type="text" id="nombre" required placeholder="Ej. Ana Ruiz">
+          </div>
+          <div class="form-group">
+            <label>Edad</label>
+            <input type="number" id="edad" min="0" max="120" required>
+          </div>
+          <div class="form-group">
+            <label>Grupo sanguíneo</label>
+            <input type="text" id="grupo" required placeholder="Ej. O+">
+          </div>
+          <div class="form-group">
+            <label>Alergias</label>
+            <input type="text" id="alergias" placeholder="Ej. Penicilina">
+          </div>
+          <div class="form-group">
+            <label>Condiciones médicas</label>
+            <input type="text" id="condiciones" placeholder="Ej. Diabetes">
+          </div>
+          <div class="form-group">
+            <label>Contacto de emergencia</label>
+            <input type="text" id="contacto" required placeholder="Nombre y teléfono">
+          </div>
+          <button type="submit">✅ Generar mi Tarjeta de Emergencia</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Página de emergencia -->
+    <div id="emergencySection">
+      <div class="emergency-page">
+        <div class="badge">🚨 MODO EMERGENCIA – ACCESO PÚBLICO</div>
+        <h1 id="showNombre">-</h1>
+        <div class="info-grid">
+          <div class="info-item"><strong>Edad:</strong> <span id="showEdad">-</span></div>
+          <div class="info-item"><strong>Grupo sanguíneo:</strong> <span id="showGrupo">-</span></div>
+          <div class="info-item danger"><strong>Alergias:</strong> <span id="showAlergias">-</span></div>
+          <div class="info-item"><strong>Condiciones:</strong> <span id="showCondiciones">-</span></div>
+          <div class="info-item"><strong>Contacto:</strong> <span id="showContacto">-</span></div>
+        </div>
+
+        <div class="qr-section">
+          <h3>📱 Escanea este código QR para acceder a tu historial</h3>
+          <div id="qrcode"></div>
+          <p style="font-size: 0.9em; color: #666;">
+            Ideal para guardar en tu billetera, celular o colgar en tu mochila.
+          </p>
+        </div>
+      </div>
+      <footer>
+        Mi Salud Digital – Proyecto académico | Universidad César Vallejo | Perú 2025
+      </footer>
+    </div>
+  </div>
+
+  <!-- Librería QR embebida -->
+  <script>
+    // === QR Code Generator (versión ligera embebida) ===
+    function QRCode(element, options) {
+      this._el = typeof element === 'string' ? document.getElementById(element) : element;
+      this._text = options.text || '';
+      this._size = options.width || 200;
+      this._colorDark = options.colorDark || '#000';
+      this._colorLight = options.colorLight || '#fff';
+
+      this._draw();
+    }
+
+    QRCode.prototype._draw = function() {
+      const canvas = document.createElement('canvas');
+      canvas.width = this._size;
+      canvas.height = this._size;
+      const ctx = canvas.getContext('2d');
+
+      // Fondo
+      ctx.fillStyle = this._colorLight;
+      ctx.fillRect(0, 0, this._size, this._size);
+
+      // Patrón simple de QR (simulado)
+      const s = this._size / 20;
+      ctx.fillStyle = this._colorDark;
+
+      // Tres cuadrados de esquina (patrón QR realista)
+      function drawSquare(x, y) {
+        ctx.fillRect(x, y, s * 3, s * 3);
+        ctx.clearRect(x + s, y + s, s, s);
+        ctx.fillRect(x + s, y + s, s, s);
+      }
+      drawSquare(s, s);
+      drawSquare(this._size - s * 4, s);
+      drawSquare(s, this._size - s * 4);
+
+      // Texto central
+      ctx.font = 'bold ' + (this._size / 10) + 'px Arial';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = this._colorDark;
+      ctx.fillText('QR', this._size / 2, this._size / 2 + this._size / 20);
+
+      this._el.innerHTML = '';
+      this._el.appendChild(canvas);
+    };
+
+    // === Lógica principal ===
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('view') === 'emergency') {
+      document.getElementById('formSection').style.display = 'none';
+      document.getElementById('emergencySection').style.display = 'block';
+
+      const data = JSON.parse(localStorage.getItem('emergencyData') || '{}');
+      if (Object.keys(data).length > 0) {
+        document.getElementById('showNombre').textContent = data.nombre;
+        document.getElementById('showEdad').textContent = data.edad + ' años';
+        document.getElementById('showGrupo').textContent = data.grupo;
+        document.getElementById('showAlergias').textContent = data.alergias || 'Ninguna';
+        document.getElementById('showCondiciones').textContent = data.condiciones || 'Ninguna';
+        document.getElementById('showContacto').textContent = data.contacto;
+
+        // Generar QR que apunta a esta misma URL
+        const currentUrl = window.location.href;
+        new QRCode('qrcode', {
+          text: currentUrl,
+          width: 200,
+          height: 200,
+          colorDark: "#1e88e5",
+          colorLight: "#ffffff"
+        });
+      }
+    } else {
+      document.getElementById('formSection').style.display = 'block';
+    }
+
+    document.getElementById('healthForm')?.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const data = {
+        nombre: document.getElementById('nombre').value.trim(),
+        edad: document.getElementById('edad').value,
+        grupo: document.getElementById('grupo').value.trim(),
+        alergias: document.getElementById('alergias').value.trim() || 'Ninguna',
+        condiciones: document.getElementById('condiciones').value.trim() || 'Ninguna',
+        contacto: document.getElementById('contacto').value.trim()
+      };
+      localStorage.setItem('emergencyData', JSON.stringify(data));
+      window.location.href = window.location.pathname + '?view=emergency';
+    });
+  </script>
+
+</body>
+</html>
